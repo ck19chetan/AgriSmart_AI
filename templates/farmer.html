@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Farmer dashboard{% endblock %}{% block content %}
+<div class="row g-3"><div class="col-lg-2">{% include "_sidebar.html" %}</div><div class="col-lg-10">
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="fw-bold mb-1">Farmer dashboard</h2><p class="muted mb-0">Your farm at a glance · Demo sensor data is simulated</p></div><a class="btn btn-success" href="{{ url_for('farm') }}">Update farm profile</a></div>
+<div class="row g-3 mb-3"><div class="col-md-4"><div class="cardx"><div class="muted">Selected crop</div><div class="metric">{{ farm.crop if farm else 'Not selected' }}</div><small class="muted">{{ farm.district if farm and farm.district else 'Add your district' }}</small></div></div>
+<div class="col-md-4"><div class="cardx"><div class="muted">Farm area</div><div class="metric">{{ farm.area if farm else 0 }} acres</div><small class="muted">Update in My Farm</small></div></div>
+<div class="col-md-4"><div class="cardx"><div class="muted">Soil type</div><div class="metric">{{ farm.soil_type if farm else '—' }}</div><small class="muted">Use a soil test for accuracy</small></div></div></div>
+<div class="row g-3"><div class="col-lg-7"><div class="cardx"><h5>Quick access</h5><div class="row g-2 mt-1">
+{% for label,link,emoji in [('Monitor sensors','sensors','📡'),('Upload leaf image','disease','🍃'),('Crop lifecycle','crop_plan','📅'),('Ask farm assistant','assistant','🎙️'),('Labour calculator','labour','👷'),('Farm profit','finance','💰')] %}
+<div class="col-md-6"><a class="btn btn-light border w-100 text-start p-3" href="{{ url_for(link) }}">{{ emoji }} {{ label }} →</a></div>{% endfor %}</div></div></div>
+<div class="col-lg-5"><div class="cardx"><h5>Upcoming activities</h5>{% if tasks %}{% for t in tasks %}<div class="border-bottom py-2"><b>{{ t.title }}</b><div class="small muted">{{ t.due_date }} · {{ t.status }}</div></div>{% endfor %}{% else %}<p class="muted mb-0">No activities recorded yet. Open Crop Lifecycle for a planning checklist.</p>{% endif %}</div></div></div>
+</div></div>{% endblock %}

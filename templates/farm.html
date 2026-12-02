@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}<div class="row g-3"><div class="col-lg-2">{% include "_sidebar.html" %}</div><div class="col-lg-10"><div class="cardx"><h2>My farm profile</h2><p class="muted">Enter your farm details to personalise the demo.</p>
+<form method="post" class="row g-3">
+<div class="col-md-6"><label class="form-label">Farm name</label><input class="form-control" name="farm_name" value="{{ farm.farm_name if farm else 'My Farm' }}"></div>
+<div class="col-md-6"><label class="form-label">District</label><input class="form-control" name="district" placeholder="e.g. Bengaluru Rural" value="{{ farm.district if farm else '' }}"></div>
+<div class="col-md-4"><label class="form-label">Area (acres)</label><input class="form-control" name="area" type="number" min="0" step="0.1" value="{{ farm.area if farm else 1 }}"></div>
+<div class="col-md-4"><label class="form-label">Soil type</label><select class="form-select" name="soil_type">{% for s in ['Red','Black','Alluvial','Sandy','Clay','Loamy','Laterite'] %}<option {% if farm and farm.soil_type==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+<div class="col-md-4"><label class="form-label">Main crop</label><select class="form-select" name="crop">{% for c in ['Rice','Tomato','Potato','Chilli','Maize','Cotton','Groundnut','Sugarcane','Wheat','Onion'] %}<option {% if farm and farm.crop==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+<div class="col-md-4"><label class="form-label">Sowing date</label><input class="form-control" type="date" name="sowing_date" value="{{ farm.sowing_date if farm and farm.sowing_date else '' }}"></div>
+<div class="col-12"><button class="btn btn-success">Save farm details</button></div></form></div></div></div>{% endblock %}

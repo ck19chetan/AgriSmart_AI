@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<div class="hero mb-4"><div class="row align-items-center"><div class="col-lg-7">
+<span class="pill mb-3">SMART FARMING · SOFTWARE IoT</span><h1 class="display-5 fw-bold">Grow smarter with <span style="color:#176b45">AgriSmart AI</span></h1>
+<p class="lead muted">One place to monitor simulated soil conditions, plan crop activities, track farm costs and explore digital agriculture tools.</p>
+<a href="{{ url_for('register') }}" class="btn btn-success btn-lg me-2">Get started</a><a href="{{ url_for('login') }}" class="btn btn-outline-success btn-lg">Sign in</a>
+</div><div class="col-lg-5 text-center display-1">🌾🌱</div></div></div>
+<div class="row g-3"><div class="col-md-4"><div class="cardx"><div class="iconbox">📡</div><h5 class="mt-3">IoT simulation</h5><p class="muted mb-0">Explore simulated soil, air and water readings with charts.</p></div></div>
+<div class="col-md-4"><div class="cardx"><div class="iconbox">🍃</div><h5 class="mt-3">Crop health upload</h5><p class="muted mb-0">Upload a leaf image; connect a validated model for real prediction.</p></div></div>
+<div class="col-md-4"><div class="cardx"><div class="iconbox">💰</div><h5 class="mt-3">Farm economics</h5><p class="muted mb-0">Calculate labour wages, input costs, revenue and profit.</p></div></div></div>
+{% endblock %}

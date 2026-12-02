@@ -1,0 +1,10 @@
+<div class="sidebar"><div class="fw-bold mb-2">WORKSPACE</div>
+<a href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
+{% if session.get('role')=='farmer' %}
+<a href="{{ url_for('farm') }}">🚜 My farm</a><a href="{{ url_for('sensors') }}">📡 Soil & IoT monitor</a>
+<a href="{{ url_for('disease') }}">🍃 Disease image upload</a><a href="{{ url_for('crop_plan') }}">📅 Crop lifecycle</a>
+<a href="{{ url_for('assistant') }}">🎙️ Farm assistant</a><a href="{{ url_for('labour') }}">👷 Labour wages</a>
+<a href="{{ url_for('finance') }}">💰 Cost & profit</a><a href="{{ url_for('reports_csv') }}">⬇ Export expenses CSV</a>
+{% elif session.get('role')=='expert' %}<a href="{{ url_for('dashboard') }}">👨‍🌾 Farmer overview</a>
+{% else %}<a href="{{ url_for('dashboard') }}">📊 System overview</a>{% endif %}
+</div>

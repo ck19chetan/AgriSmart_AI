@@ -1,0 +1,123 @@
+{% extends "base.html" %}{% block content %}
+<div class="row g-3">
+  <div class="col-lg-2">{% include "_sidebar.html" %}</div>
+  <div class="col-lg-10">
+    <div class="d-flex justify-content-between align-items-center">
+      <div><h2>Smart soil & IoT monitor</h2><p class="muted">Live-style demonstration values · not physical sensor readings</p></div>
+      <span class="pill">SIMULATED</span>
+    </div>
+    <div class="row g-3" id="metrics">
+      {% for key,label,unit in [('soil_temp','Soil temperature','°C'),('soil_moisture','Soil moisture','%'),('soil_humidity','Soil humidity','%'),('air_temp','Air temperature','°C'),('air_humidity','Air humidity','%'),('ph','Soil pH','pH'),('rainfall','Rainfall','mm'),('light','Light intensity','lux'),('tank','Water tank','%'),('nitrogen','Nitrogen index',''),('phosphorus','Phosphorus index',''),('potassium','Potassium index','')] %}
+      <div class="col-sm-6 col-xl-3"><div class="cardx"><div class="muted">{{ label }}</div><div class="metric"><span id="{{ key }}">--</span> <small class="fs-6">{{ unit }}</small></div></div></div>
+      {% endfor %}
+    </div>
+    <div class="cardx mt-3">
+      <h5>Smart suggestion</h5><p id="advice" class="mb-0">Loading simulated values…</p>
+      <small class="muted">Refreshes every 5 seconds for demonstration.</small>
+    </div>
+
+    <div class="cardx mt-3" id="sowing-advisor">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div><h4 class="mb-1">🌱 Smart Sowing Advisor</h4><p class="muted mb-0">Preliminary crop-specific screening using the displayed demo sensor values.</p></div>
+        <span class="pill">10 CROPS</span>
+      </div>
+      <div class="row g-3 mt-2">
+        <div class="col-md-5">
+          <label class="form-label" for="sowingCrop">Select crop</label>
+          <select class="form-select" id="sowingCrop">
+            {% for crop in ['Rice','Tomato','Potato','Chilli','Maize','Cotton','Groundnut','Sugarcane','Wheat','Onion'] %}
+            <option value="{{ crop }}" {% if default_crop == crop %}selected{% endif %}>{{ crop }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-7 d-flex align-items-end">
+          <button class="btn btn-success" type="button" onclick="evaluateSowing()">Check conditions</button>
+        </div>
+      </div>
+      <div id="sowingResult" class="mt-3" aria-live="polite">
+        <div class="alert alert-info mb-0">Wait for the sensor values to load, then select a crop and click “Check conditions”.</div>
+      </div>
+      <div class="alert alert-warning mt-3 mb-0">
+        <b>Important:</b> Sensor readings in this project are randomly simulated. The crop temperature and pH bands are illustrative demo screening values, not validated local sowing thresholds. This tool cannot confirm that a real field is ready for sowing. Verify soil test results, calibrated moisture, variety, season, local forecast and Karnataka agricultural/KVK guidance before planting.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let latestSensorData = null;
+
+// Starter demonstration bands only. Replace with locally validated crop/variety guidance
+// before using this feature for real farming decisions.
+const cropScreeningProfiles = {
+  "Rice":       {temp:[20,35], ph:[5.5,7.0], note:"Check water availability, field levelling, variety and the locally recommended season."},
+  "Tomato":     {temp:[20,30], ph:[5.5,7.5], note:"Check nursery seedling quality, drainage, irrigation and the chosen variety."},
+  "Potato":     {temp:[15,25], ph:[5.0,6.5], note:"Check certified seed tubers, soil drainage and local planting window."},
+  "Chilli":     {temp:[20,30], ph:[5.5,7.0], note:"Check healthy nursery seedlings, drainage and local variety recommendations."},
+  "Maize":      {temp:[18,30], ph:[5.5,7.5], note:"Check seed variety, soil moisture, rainfall outlook and sowing window."},
+  "Cotton":     {temp:[20,35], ph:[5.5,8.0], note:"Check soil depth, drainage, seed choice and local sowing advisories."},
+  "Groundnut":  {temp:[20,30], ph:[5.5,7.0], note:"Check loose well-drained soil, seed quality and moisture at sowing."},
+  "Sugarcane":  {temp:[20,35], ph:[6.0,7.5], note:"Check planting material, irrigation access, field preparation and planting season."},
+  "Wheat":      {temp:[10,25], ph:[6.0,7.5], note:"Check the locally suitable sowing window and variety; timing is region-dependent."},
+  "Onion":      {temp:[15,25], ph:[6.0,7.0], note:"Check nursery/sets, drainage, variety and local planting season."}
+};
+
+function rangeLabel(value, range, unit) {
+  if (value < range[0] || value > range[1]) return {state:"outside", text:`${value} ${unit} is outside this demo band (${range[0]}–${range[1]} ${unit}).`};
+  const near = (value-range[0] < (range[1]-range[0])*0.12) || (range[1]-value < (range[1]-range[0])*0.12);
+  return {state:near?"edge":"inside", text:`${value} ${unit} is ${near?"near the edge of":"within"} this demo band (${range[0]}–${range[1]} ${unit}).`};
+}
+function evaluateSowing() {
+  const out = document.getElementById("sowingResult");
+  const crop = document.getElementById("sowingCrop").value;
+  if (!latestSensorData) {
+    out.innerHTML = '<div class="alert alert-warning">Sensor readings are not available yet. Wait a moment and try again.</div>';
+    return;
+  }
+  const p = cropScreeningProfiles[crop];
+  const t = rangeLabel(Number(latestSensorData.soil_temp), p.temp, "°C");
+  const ph = rangeLabel(Number(latestSensorData.ph), p.ph, "pH");
+  const states = [t.state, ph.state];
+  const outside = states.includes("outside");
+  const edge = states.includes("edge");
+  const title = outside ? "Needs attention" : edge ? "Check conditions carefully" : "Within demo screening bands";
+  const cls = outside ? "danger" : edge ? "warning" : "success";
+  const action = outside
+    ? "At least one displayed value is outside the illustrative screening band. Recheck the sensor and confirm with a soil test and local crop guidance before sowing."
+    : edge
+      ? "One or more displayed values are close to a band edge. Verify measurements and local conditions before deciding."
+      : "The two displayed values fall inside these illustrative demo bands. This is not a sowing approval; other essential checks are still missing.";
+  out.innerHTML = `
+    <div class="alert alert-${cls}">
+      <h5 class="mb-1">${title} · ${crop}</h5>
+      <p class="mb-2">${action}</p>
+      <ul class="mb-2"><li>${t.text}</li><li>${ph.text}</li></ul>
+      <b>Crop-specific checks:</b> ${p.note}
+    </div>
+    <div class="row g-2">
+      <div class="col-md-4"><div class="border rounded p-3 h-100"><b>Soil moisture</b><p class="small mb-0">Displayed: ${latestSensorData.soil_moisture}%. Cannot interpret reliably without sensor calibration and soil-specific thresholds.</p></div></div>
+      <div class="col-md-4"><div class="border rounded p-3 h-100"><b>Weather & season</b><p class="small mb-0">Not checked. A live local forecast and district/season crop advisory are required.</p></div></div>
+      <div class="col-md-4"><div class="border rounded p-3 h-100"><b>Soil & seed</b><p class="small mb-0">Soil texture, drainage, variety and seed quality have not been verified.</p></div></div>
+    </div>
+    <p class="small text-muted mt-2 mb-0">Demo result only. These are broad illustrative screening bands, not official agronomic recommendations.</p>`;
+}
+async function updateSensors(){
+  try {
+    let d=await (await fetch('{{ url_for("sensor_api") }}')).json();
+    latestSensorData=d;
+    Object.keys(d).forEach(k=>{let e=document.getElementById(k);if(e)e.textContent=d[k]});
+    document.getElementById('advice').textContent=d.advice;
+    if (document.getElementById("sowingResult").dataset.checked === "yes") evaluateSowing();
+  } catch(e) {
+    document.getElementById('advice').textContent='Unable to load demo readings.';
+  }
+}
+document.getElementById("sowingCrop").addEventListener("change", () => {
+  document.getElementById("sowingResult").dataset.checked = "no";
+});
+const originalEvaluateSowing = evaluateSowing;
+evaluateSowing = function(){ document.getElementById("sowingResult").dataset.checked="yes"; originalEvaluateSowing(); };
+updateSensors(); setInterval(updateSensors,5000);
+</script>
+{% endblock %}
